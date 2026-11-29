@@ -6,6 +6,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.IO;
 using Microsoft.SqlServer.Server;
+using System.Security.Policy;
+using System.Security.Cryptography;
 
 namespace ConsoleApp2
 {
@@ -41,7 +43,6 @@ namespace ConsoleApp2
                 case "2":
                     Console.Clear();
                     loadingscreen.logout();
-                    login.log();
                     break;
                 case "3":
                     Console.Clear();
@@ -53,7 +54,7 @@ namespace ConsoleApp2
         }
     }
 
-    class loadingscreen
+    class loadingscreen : Info
     {
         public static void loading()
         {
@@ -125,40 +126,28 @@ namespace ConsoleApp2
 
         public static void log()
         {
-            Console.Write("Enter Username: ");
-            string usern = Console.ReadLine();
-            Console.Write("Enter Password: ");
-            string pass = Console.ReadLine();
-
-            if (usern == "" || pass == "")
+            
+            bool again = false;
+            while (!again)
             {
-                Console.Clear();
-                Console.WriteLine("Username or Password cannot be empty.");
-                Console.ReadKey();
-                Console.Clear();
-                return;
-            }
+                Console.Write("Enter Username: ");
+                string usern = Console.ReadLine();
+                Console.Write("Enter Password: ");
+                string pass = Console.ReadLine();
 
-            accountdata.load();
-            string userRole = "";
-
-            foreach (string line in lines1)
-            {
-                if (line == "")
-                    continue;
-
-                string[] parts = line.Split(',');
-
-                if (parts.Length >= 2 && parts[0] == usern && parts[1] == pass)
+                if (usern == "" || pass == "")
                 {
-                    userRole = "admin";
-                    break;
+                    Console.Clear();
+                    Console.WriteLine("Username or Password cannot be empty.");
+                    Console.ReadKey();
+                    Console.Clear();
+                    again = false;
                 }
-            }
 
-            if (userRole == "")
-            {
-                foreach (string line in lines2)
+                accountdata.load();
+                string userRole = "";
+
+                foreach (string line in lines1)
                 {
                     if (line == "")
                         continue;
@@ -167,54 +156,73 @@ namespace ConsoleApp2
 
                     if (parts.Length >= 2 && parts[0] == usern && parts[1] == pass)
                     {
-                        userRole = "employee";
+                        userRole = "admin";
                         break;
                     }
                 }
-            }
 
-            if (userRole == "")
-            {
-                foreach (string line in lines)
+                if (userRole == "")
                 {
-                    if (line == "")
-                        continue;
-
-                    string[] parts = line.Split(',');
-
-                    if (parts.Length >= 2 && parts[0] == usern && parts[1] == pass)
+                    foreach (string line in lines2)
                     {
-                        userRole = "customer";
-                        break;
+                        if (line == "")
+                            continue;
+
+                        string[] parts = line.Split(',');
+
+                        if (parts.Length >= 2 && parts[0] == usern && parts[1] == pass)
+                        {
+                            userRole = "employee";
+                            break;
+                        }
                     }
                 }
-            }
 
-            if (userRole == "admin")
-            {
-                Info.currentuser = usern;
-                Console.Clear();
-                Admin.admin();
+                if (userRole == "")
+                {
+                    foreach (string line in lines)
+                    {
+                        if (line == "")
+                            continue;
+
+                        string[] parts = line.Split(',');
+
+                        if (parts.Length >= 2 && parts[0] == usern && parts[1] == pass)
+                        {
+                            userRole = "customer";
+                            break;
+                        }
+                    }
+                }
+
+                if (userRole == "admin")
+                {
+                    Info.currentuser = usern;
+                    Console.Clear();
+                    Admin.admin();
+                }
+                else if (userRole == "employee")
+                {
+                    Info.currentuser = usern;
+                    Console.Clear();
+                    Employee.employee();
+                }
+                else if (userRole == "customer")
+                {
+                    Info.currentuser = usern;
+                    Console.Clear();
+                    Customer.customer();
+                }
+                else
+                {
+                    Console.Clear();
+                    Console.WriteLine("Invalid username or password.");
+                    Console.ReadKey();
+                    again = false;
+                    Console.Clear();
+                }
             }
-            else if (userRole == "employee")
-            {
-                Info.currentuser = usern;
-                Console.Clear();
-                Employee.employee();
-            }
-            else if (userRole == "customer")
-            {
-                Info.currentuser = usern;
-                Console.Clear();
-                Customer.customer();
-            }
-            else
-            {
-                Console.Clear();
-                Console.WriteLine("Invalid username or password.");
-                Console.ReadKey();
-                Console.Clear();
-            }
+            
         }
         class Admin : accountdata
         {
@@ -254,7 +262,7 @@ namespace ConsoleApp2
                 else if (choice == "2")
                 {
                     Console.Clear();
-                    //removeAccount();
+                    remove.removeAccount();
                 }
                 else if (choice == "3")
                 {
@@ -274,8 +282,56 @@ namespace ConsoleApp2
                 else if (choice == "0")
                 {
                     Console.Clear();
+                    Info.currentuser = " ";
                     loadingscreen.logout();
                     login.log();
+                }
+            }
+            class remove : accountdata
+            {
+                public static void removeAccount()
+                {
+                    
+                    bool again = false;
+                    while (!again)
+                    {
+                        Console.Write("Enter the username to remove: ");
+                        string usernameToRemove = Console.ReadLine();
+                        if (usernameToRemove == "111")
+                        {
+                            Console.Clear();
+                            UII.ShoWarning("Invalid Request", "You cannot remove the default admin account.");
+                            again = false;
+                            continue;
+                        }
+                        // To load the account data from fils 
+                        accountdata.load();
+                        // just a checker to see if username exists in any of the files
+                        bool found = false;
+                        string[] updatedLines1 = lines1.Where(line => !line.StartsWith(usernameToRemove + ",")).ToArray();
+                        string[] updatedLines2 = lines2.Where(line => !line.StartsWith(usernameToRemove + ",")).ToArray();
+                        string[] updatedLines3 = lines.Where(line => !line.StartsWith(usernameToRemove + ",")).ToArray();
+                        if (updatedLines1.Length < lines1.Length || updatedLines2.Length < lines2.Length || updatedLines3.Length < lines.Length)
+                        {
+                            found = true;
+                            // Write the updated data back to the files
+                            File.WriteAllLines("Admin.txt", updatedLines1);
+                            File.WriteAllLines("Employee.txt", updatedLines2);
+                            File.WriteAllLines("Customer.txt", updatedLines3);
+                        }
+                        if (found)
+                        {
+                            Console.WriteLine($"Account with username '{usernameToRemove}' has been removed.");
+                            again = true;
+                            Admin.admin();
+                        }
+                        else
+                        {
+                            Console.WriteLine($"No account found with username '{usernameToRemove}'.");
+                            again = false;
+                        }
+                    }
+                    
                 }
             }
             static string CreateId(string countFile, string letter)
@@ -426,6 +482,53 @@ namespace ConsoleApp2
                 Console.WriteLine(pad + @"║                    ║                                                    ║");
                 Console.WriteLine(pad + @"╚════════════════════╩════════════════════════════════════════════════════╝");
                 Console.WriteLine();
+            }
+        }
+        class UII
+        {
+            public static void ShoWarning(string title, string detail)
+            {
+
+
+                const int W = 56;
+                int margin = 0;
+                try { margin = Math.Max(0, (Console.WindowWidth - (W + 10)) / 2); } catch { }
+                string indent = new string(' ', margin) + "        ";
+
+                void Row(string text, ConsoleColor color = ConsoleColor.Red)
+                {
+                    int left = Math.Max(0, (W - text.Length) / 2);
+                    int right = Math.Max(0, W - left - text.Length);
+
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.Write(indent + "║");
+                    Console.ForegroundColor = color;
+                    Console.Write(new string(' ', left) + text + new string(' ', right));
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("║");
+                }
+
+                Console.WriteLine("\n\n");
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine(indent + "╔" + new string('═', W) + "╗");
+                Row("[ W A R N I N G ]");
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine(indent + "╠" + new string('═', W) + "╣");
+                Row("");
+                Row(@"   _________   ");
+                Row(@"  /         \  ");
+                Row(@" |     !     | ");
+                Row(@"  \_________/  ");
+                Row("");
+                Row(title, ConsoleColor.Yellow);
+                Row(detail, ConsoleColor.White);
+                Row("");
+                Row("[  Press any key to continue  ]");
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine(indent + "╚" + new string('═', W) + "╝");
+                Console.ResetColor();
+
+                Console.ReadKey(true);
             }
         }
         internal class Program
