@@ -38,6 +38,7 @@ namespace ConsoleApp2
                 case "1":
                     Console.Clear();
                     loadingscreen.loading();
+                    Console.Clear();
                     login.log();
                     break;
                 case "2":
@@ -53,13 +54,23 @@ namespace ConsoleApp2
             Console.ReadKey();
         }
     }
+    class LoadUi
+    {
+        public static void loadUI()
+        {
 
+        }
+    }
     class loadingscreen : Info
     {
         public static void loading()
         {
             Console.CursorVisible = false;
-
+            int uiWidth = 50;
+            int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
+            int topPad = Math.Max(0, Console.WindowHeight / 2);
+            Console.SetCursorPosition(0, topPad);
+            string pad = new string(' ', leftPad);
             for (int i = 0; i <= 100; i += 5)
             {
 
@@ -67,17 +78,22 @@ namespace ConsoleApp2
                 Console.ForegroundColor = ConsoleColor.Green;
                 string bar = new string('█', filled) + new string('░', 20 - filled);
 
-                Console.Write($"\rLoading: [{bar}] {i}%");
+                Console.Write($"\r{pad}Loading: [{bar}] {i}%");
                 Console.ResetColor();
 
                 Thread.Sleep(150);
             }
 
             Console.CursorVisible = true;
-            Console.WriteLine("\nDone!");
+            Console.WriteLine(pad + "\nDone!");
         }
         public static void logout()
         {
+            int uiWidth = 50;
+            int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
+            int topPad = Math.Max(0, Console.WindowHeight / 2);
+            Console.SetCursorPosition(0, topPad);
+            string pad = new string(' ', leftPad);
             for (int i = 0; i <= 100; i += 5)
             {
 
@@ -85,7 +101,7 @@ namespace ConsoleApp2
                 Console.ForegroundColor = ConsoleColor.Red;
                 string bar = new string('█', filled) + new string('░', 20 - filled);
 
-                Console.Write($"\rLogging out: [{bar}] {i}%");
+                Console.Write($"\r {pad}Logging out: [{bar}] {i}%");
                 Console.ResetColor();
 
                 Thread.Sleep(150);
@@ -96,12 +112,18 @@ namespace ConsoleApp2
         }
         public static void exit()
         {
+            int uiWidth = 50;
+            int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
+            int topPad = Math.Max(0, Console.WindowHeight / 2);
+            Console.SetCursorPosition(0, topPad);
+            string pad = new string(' ', leftPad);
             for (int i = 0; i <= 100; i += 5)
             {
                 int filled = i / 5;
                 Console.ForegroundColor = ConsoleColor.Yellow;
                 string bar = new string('█', filled) + new string('░', 20 - filled);
-                Console.Write($"\rExiting: [{bar}] {i}%");
+                
+                Console.Write($"\r{pad}Exiting: [{bar}] {i}%");
                 Console.ResetColor();
                 Thread.Sleep(150);
             }
@@ -126,7 +148,7 @@ namespace ConsoleApp2
 
         public static void log()
         {
-            
+
             bool again = false;
             while (!again)
             {
@@ -222,7 +244,7 @@ namespace ConsoleApp2
                     Console.Clear();
                 }
             }
-            
+
         }
         class Admin : accountdata
         {
@@ -267,7 +289,7 @@ namespace ConsoleApp2
                 else if (choice == "3")
                 {
                     Console.Clear();
-                   // searchHouseID();
+                    // searchHouseID();
                 }
                 else if (choice == "4")
                 {
@@ -291,7 +313,7 @@ namespace ConsoleApp2
             {
                 public static void removeAccount()
                 {
-                    
+
                     bool again = false;
                     while (!again)
                     {
@@ -331,7 +353,7 @@ namespace ConsoleApp2
                             again = false;
                         }
                     }
-                    
+
                 }
             }
             static string CreateId(string countFile, string letter)
@@ -374,7 +396,7 @@ namespace ConsoleApp2
                     string roleChoice = Console.ReadLine();
                     string usern = "";
                     string datafile = "";
-                    if(roleChoice == "1")
+                    if (roleChoice == "1")
                     {
                         usern = CreateId("AdminCount.txt", "A");
                         datafile = "Admin.txt";
@@ -404,7 +426,7 @@ namespace ConsoleApp2
                     Console.Write("Confirm Password: ");
                     string confpass = Console.ReadLine();
 
-                    if ( string.IsNullOrEmpty(newpass) || string.IsNullOrEmpty(confpass))
+                    if (string.IsNullOrEmpty(newpass) || string.IsNullOrEmpty(confpass))
                     {
                         Console.WriteLine("Username or Password cannot be empty.");
                         again = false;
@@ -421,7 +443,7 @@ namespace ConsoleApp2
                         //File.AppendAllLines(datafile, new string[] { usern + "," + newpass });
                         Console.WriteLine("Account created successfully! Your username is: " + usern);
                     }
-                    
+
 
                 }
             }
