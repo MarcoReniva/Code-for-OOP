@@ -48,7 +48,6 @@ namespace ConsoleApp2
                 case "3":
                     Console.Clear();
                     loadingscreen.exit();
-                    login.log();
                     break;
             }
             Console.ReadKey();
@@ -122,7 +121,7 @@ namespace ConsoleApp2
                 int filled = i / 5;
                 Console.ForegroundColor = ConsoleColor.Yellow;
                 string bar = new string('█', filled) + new string('░', 20 - filled);
-                
+
                 Console.Write($"\r{pad}Exiting: [{bar}] {i}%");
                 Console.ResetColor();
                 Thread.Sleep(150);
@@ -155,8 +154,21 @@ namespace ConsoleApp2
                 Console.Write("Enter Username: ");
                 string usern = Console.ReadLine();
                 Console.Write("Enter Password: ");
-                string pass = Console.ReadLine();
-
+                string pass = "";
+                ConsoleKeyInfo key;
+                while ((key = Console.ReadKey(true)).Key != ConsoleKey.Enter)
+                {
+                    if (key.Key == ConsoleKey.Backspace && pass.Length > 0)
+                    {
+                        pass = pass.Substring(0, pass.Length - 1);
+                        Console.Write("\b \b");
+                    }
+                    else if (!char.IsControl(key.KeyChar))
+                    {
+                        pass += key.KeyChar;
+                        Console.Write('*');
+                    }
+                }
                 if (usern == "" || pass == "")
                 {
                     Console.Clear();
@@ -248,66 +260,77 @@ namespace ConsoleApp2
         }
         class Admin : accountdata
         {
+           
             public static void admin()
             {
-                // ── Centering helper ────────────────────────────────────────────
-                int uiWidth = 69;
-                int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
-                string pad = new string(' ', leftPad);
-                //------------------------------------------------------------
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                Console.WriteLine(pad + @"╔═════════════════════════════════════════════════════════════════════════╗");
-                Console.WriteLine(pad + @"║                                                                         ║");
-                Console.WriteLine(pad + @"║     _    ___   __  __  ___  _  _       _     ___   ___  ___  ___  ___   ║");
-                Console.WriteLine(pad + @"║    /_\  |   \ |  \/  ||_ _|| \| |     /_\   / __| / __|| __|/ __|/ __|  ║");
-                Console.WriteLine(pad + @"║   / _ \ | |) || |\/| | | | | .` |    / _ \ | (__ | (__ | _| \__ \\__ \  ║");
-                Console.WriteLine(pad + @"║  /_/ \_\|___/ |_|  |_||___||_|\_|   /_/ \_\ \___| \___||___||___/|___/  ║");
-                Console.WriteLine(pad + @"║                                                                         ║");
-                Console.WriteLine(pad + @"╠════════════════════╦════════════════════════════════════════════════════╣");
-                Console.WriteLine(pad + @"║       _____        ║                                                    ║");
-                Console.WriteLine(pad + @"║      /  _  \       ║          [ 1 ]  >  Create Account                  ║");
-                Console.WriteLine(pad + @"║     |  | |  |      ║          [ 2 ]  >  Remove Account                  ║");
-                Console.WriteLine(pad + @"║   .-+--+-+--+-.    ║          [ 3 ]  >  Search HouseID                  ║");
-                Console.WriteLine(pad + @"║   |           |    ║          [ 4 ]  >  Register HouseID                ║");
-                Console.WriteLine(pad + @"║   |     |     |    ║          [ 5 ]  >  View Pending Request            ║");
-                Console.WriteLine(pad + @"║   '-----------'    ║          [ 0 ]  >  Log Out                         ║");
-                Console.WriteLine(pad + @"║                    ║                                                    ║");
-                Console.WriteLine(pad + @"╚════════════════════╩════════════════════════════════════════════════════╝");
-                Console.WriteLine();
-                Console.Write(pad + "Enter your choice: ");
-                string choice = Console.ReadLine();
-                if (choice == "1")
+                bool again = false;
+                while(!again)
                 {
-                    Console.Clear();
-                    createAccount();
+                    // ── Centering helper ────────────────────────────────────────────
+                    int uiWidth = 69;
+                    int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
+                    string pad = new string(' ', leftPad);
+                    //------------------------------------------------------------
+                    Console.ForegroundColor = ConsoleColor.Yellow;
+                    Console.WriteLine(pad + @"╔═════════════════════════════════════════════════════════════════════════╗");
+                    Console.WriteLine(pad + @"║                                                                         ║");
+                    Console.WriteLine(pad + @"║     _    ___   __  __  ___  _  _       _     ___   ___  ___  ___  ___   ║");
+                    Console.WriteLine(pad + @"║    /_\  |   \ |  \/  ||_ _|| \| |     /_\   / __| / __|| __|/ __|/ __|  ║");
+                    Console.WriteLine(pad + @"║   / _ \ | |) || |\/| | | | | .` |    / _ \ | (__ | (__ | _| \__ \\__ \  ║");
+                    Console.WriteLine(pad + @"║  /_/ \_\|___/ |_|  |_||___||_|\_|   /_/ \_\ \___| \___||___||___/|___/  ║");
+                    Console.WriteLine(pad + @"║                                                                         ║");
+                    Console.WriteLine(pad + @"╠════════════════════╦════════════════════════════════════════════════════╣");
+                    Console.WriteLine(pad + @"║       _____        ║                                                    ║");
+                    Console.WriteLine(pad + @"║      /  _  \       ║          [ 1 ]  >  Create Account                  ║");
+                    Console.WriteLine(pad + @"║     |  | |  |      ║          [ 2 ]  >  Remove Account                  ║");
+                    Console.WriteLine(pad + @"║   .-+--+-+--+-.    ║          [ 3 ]  >  Search HouseID                  ║");
+                    Console.WriteLine(pad + @"║   |           |    ║          [ 4 ]  >  Register HouseID                ║");
+                    Console.WriteLine(pad + @"║   |     |     |    ║          [ 5 ]  >  View Pending Request            ║");
+                    Console.WriteLine(pad + @"║   '-----------'    ║          [ 0 ]  >  Log Out                         ║");
+                    Console.WriteLine(pad + @"║                    ║                                                    ║");
+                    Console.WriteLine(pad + @"╚════════════════════╩════════════════════════════════════════════════════╝");
+                    Console.WriteLine();
+                    Console.Write(pad + "Enter your choice: ");
+                    string choice = Console.ReadLine();
+                    if (choice == "1")
+                    {
+                        Console.Clear();
+                        createAccount();
+                    }
+                    else if (choice == "2")
+                    {
+                        Console.Clear();
+                        remove.removeAccount();
+                    }
+                    else if (choice == "3")
+                    {
+                        Console.Clear();
+                        // searchHouseID();
+                    }
+                    else if (choice == "4")
+                    {
+                        Console.Clear();
+                        //registerHouseID();
+                    }
+                    else if (choice == "5")
+                    {
+                        Console.Clear();
+                        //viewPendingRequest();
+                    }
+                    else if (choice == "0")
+                    {
+                        Console.Clear();
+                        Info.currentuser = " ";
+                        loadingscreen.logout();
+                        login.log();
+                    }
+                    else
+                    {
+                        Console.Clear();
+                        Console.WriteLine("Invalid Input Pls try again");
+                    }
                 }
-                else if (choice == "2")
-                {
-                    Console.Clear();
-                    remove.removeAccount();
-                }
-                else if (choice == "3")
-                {
-                    Console.Clear();
-                    // searchHouseID();
-                }
-                else if (choice == "4")
-                {
-                    Console.Clear();
-                    //registerHouseID();
-                }
-                else if (choice == "5")
-                {
-                    Console.Clear();
-                    //viewPendingRequest();
-                }
-                else if (choice == "0")
-                {
-                    Console.Clear();
-                    Info.currentuser = " ";
-                    loadingscreen.logout();
-                    login.log();
-                }
+               
             }
             class remove : accountdata
             {
