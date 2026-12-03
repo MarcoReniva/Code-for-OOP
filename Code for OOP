@@ -260,11 +260,11 @@ namespace ConsoleApp2
         }
         class Admin : accountdata
         {
-           
+
             public static void admin()
             {
                 bool again = false;
-                while(!again)
+                while (!again)
                 {
                     // ── Centering helper ────────────────────────────────────────────
                     int uiWidth = 69;
@@ -286,8 +286,8 @@ namespace ConsoleApp2
                     Console.WriteLine(pad + @"║   .-+--+-+--+-.    ║          [ 3 ]  >  Search HouseID                  ║");
                     Console.WriteLine(pad + @"║   |           |    ║          [ 4 ]  >  Register HouseID                ║");
                     Console.WriteLine(pad + @"║   |     |     |    ║          [ 5 ]  >  View Pending Request            ║");
-                    Console.WriteLine(pad + @"║   '-----------'    ║          [ 0 ]  >  Log Out                         ║");
-                    Console.WriteLine(pad + @"║                    ║                                                    ║");
+                    Console.WriteLine(pad + @"║   '-----------'    ║          [ 6 ]  >  View Records                    ║");
+                    Console.WriteLine(pad + @"║                    ║          [ 0 ]  >  Log out                         ║");
                     Console.WriteLine(pad + @"╚════════════════════╩════════════════════════════════════════════════════╝");
                     Console.WriteLine();
                     Console.Write(pad + "Enter your choice: ");
@@ -317,6 +317,10 @@ namespace ConsoleApp2
                         Console.Clear();
                         //viewPendingRequest();
                     }
+                    else if (choice == "6")
+                    {
+                        Console.Clear();
+                    }
                     else if (choice == "0")
                     {
                         Console.Clear();
@@ -330,7 +334,7 @@ namespace ConsoleApp2
                         Console.WriteLine("Invalid Input Pls try again");
                     }
                 }
-               
+
             }
             class remove : accountdata
             {
@@ -493,8 +497,8 @@ namespace ConsoleApp2
                 Console.WriteLine(pad + @"║    |  o   o  |     ║          [ 2 ]  >  Search HouseID                  ║");
                 Console.WriteLine(pad + @"║    |    <    |     ║          [ 3 ]  >  View Verification Requests      ║");
                 Console.WriteLine(pad + @"║    |  \___/  |     ║          [ 4 ]  >  View Requests                   ║");
-                Console.WriteLine(pad + @"║     \       /      ║          [ 0 ]  >  Logout                          ║");
-                Console.WriteLine(pad + @"║      '-----'       ║                                                    ║");
+                Console.WriteLine(pad + @"║     \       /      ║          [ 5 ]  >  View Records                    ║");
+                Console.WriteLine(pad + @"║      '-----'       ║          [ 0 ]  >  Log Out                         ║");
                 Console.WriteLine(pad + @"║                    ║                                                    ║");
                 Console.WriteLine(pad + @"╚════════════════════╩════════════════════════════════════════════════════╝");
                 Console.WriteLine();
