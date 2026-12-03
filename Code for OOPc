@@ -305,12 +305,12 @@ namespace ConsoleApp2
                     else if (choice == "3")
                     {
                         Console.Clear();
-                        // searchHouseID();
+                        houseid.searchHouseID();
                     }
                     else if (choice == "4")
                     {
                         Console.Clear();
-                        //registerHouseID();
+                        registerhouseid.registerHouseID();
                     }
                     else if (choice == "5")
                     {
@@ -320,6 +320,7 @@ namespace ConsoleApp2
                     else if (choice == "6")
                     {
                         Console.Clear();
+                        //viewrecords();
                     }
                     else if (choice == "0")
                     {
@@ -335,6 +336,23 @@ namespace ConsoleApp2
                     }
                 }
 
+            }
+            class registerhouseid
+            {
+                public static void registerHouseID ()
+                {
+
+                }
+            }
+            class houseid
+            {
+                public static void searchHouseID() 
+                {
+
+                    Console.Write("Input House ID: ");
+                    string houseid = Console.ReadLine();
+
+                }
             }
             class remove : accountdata
             {
