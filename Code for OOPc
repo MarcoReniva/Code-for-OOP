@@ -303,11 +303,11 @@ namespace ConsoleApp2
                     Console.WriteLine(pad + @"║       _____        ║          [ 1 ]  > Create Account                   ║");
                     Console.WriteLine(pad + @"║      /  _  \       ║          [ 2 ]  > Remove Account                   ║");
                     Console.WriteLine(pad + @"║     |  | |  |      ║          [ 3 ]  > Search HouseID                   ║");
-                    Console.WriteLine(pad + @"║   .-+--+-+--+-.    ║          [ 4 ]  > Register HouseID                 ║");
-                    Console.WriteLine(pad + @"║   |           |    ║          [ 5 ]  > Register Household Info          ║");
-                    Console.WriteLine(pad + @"║   |     |     |    ║          [ 6 ]  > View Pending Requests            ║");
-                    Console.WriteLine(pad + @"║   '-----------'    ║          [ 7 ]  > View Records                     ║");
-                    Console.WriteLine(pad + @"║                    ║          [ 0 ]  > Log out                          ║");
+                    Console.WriteLine(pad + @"║   .-+--+-+--+-.    ║          [ 4 ]  > Register Household Info          ║");
+                    Console.WriteLine(pad + @"║   |           |    ║          [ 5 ]  > View Pending Requests            ║");
+                    Console.WriteLine(pad + @"║   |     |     |    ║          [ 6 ]  > View Records                     ║");
+                    Console.WriteLine(pad + @"║   '-----------'    ║          [ 0 ]  > Log out                          ║");
+                    Console.WriteLine(pad + @"║                    ║                                                    ║");
                     Console.WriteLine(pad + @"╚════════════════════╩════════════════════════════════════════════════════╝");
                     Console.WriteLine();
                     Console.Write(pad + "Enter your choice: ");
@@ -330,19 +330,14 @@ namespace ConsoleApp2
                     else if (choice == "4")
                     {
                         Console.Clear();
-                        registerhouseid.registerHouseID();
+                        RegisterHouseholdInfo.Regishouseinfo();
                     }
                     else if (choice == "5")
                     {
                         Console.Clear();
-                        RegisterHouseholdInfo.Regishouseinfo();
-                    }
-                    else if (choice == "6")
-                    {
-                        Console.Clear();
                         //viewPendingRequest();
                     }
-                    else if (choice == "7")
+                    else if (choice == "6")
                     {
                         Console.Clear();
                         //viewrecords();
@@ -372,16 +367,94 @@ namespace ConsoleApp2
                 static private string status;
                 static private string memberCount;
                 static private string containerID;
+                public static string registerHouseID()
+                {
+                    loadingscreen.loading();
+                    string housecount = "";
+                    housecount = Admin.CreateId("HouseIDcount.txt", "H");
+                    string housefile = "HouseID.txt";
+                    File.AppendAllText(housefile, housecount + "," + Environment.NewLine);
+                    Console.Clear();
+                    LoadUi.loadUI("House ID registered successfully! \nYour House ID is: " + housecount);
+                    Console.ReadKey();
+                    Console.Clear();
+                    return housecount;
+                }
+
                 public static void Regishouseinfo()
                 {
                     bool again = false;
                     while (!again)
                     {
                         Console.WriteLine("Enter Household Information:");
-                        Console.Write("House ID: ");
-                        houseID = Console.ReadLine();
                         Console.Write("User ID: ");
                         userID = Console.ReadLine();
+
+                        if (string.IsNullOrEmpty(userID) || userID[0] != 'C' || !int.TryParse(userID.Substring(1), out int idNum))
+                        {
+                            Console.WriteLine("Invalid User ID only customer accounts can register ");
+                            Console.ReadKey();
+                            Console.Clear();
+                            return;
+                        }
+
+                        bool userDuplicate = false;
+                        foreach (string line in File.ReadAllLines("HouseholdInfo.txt"))
+                        {
+                            if (string.IsNullOrWhiteSpace(line)) continue;
+                            string[] parts = line.Split(',');
+                            if (parts.Length >= 2 && parts[1] == userID)
+                            {
+                                userDuplicate = true;
+                                break;
+                            }
+                        }
+                        if (userDuplicate)
+                        {
+                            Console.WriteLine("User ID cannot have more than one household.");
+                            Console.ReadKey();
+                            Console.Clear();
+                            return;
+                        }
+
+                        Console.WriteLine("Enter House ID: ");
+                        houseID = Console.ReadLine();
+                        bool houseFound = false;
+                        foreach (string line in File.ReadAllLines("HouseID.txt"))
+                        {
+                            if (string.IsNullOrWhiteSpace(line)) continue;
+                            string[] parts = line.Split(',');
+                            if (parts.Length >= 1 && parts[0] == houseID)
+                            {
+                                Console.WriteLine("House ID found!");
+                                houseFound = true;
+                                break;
+                            }
+
+                        }
+                        foreach (string line in File.ReadAllLines("HouseholdInfo.txt"))
+                        {
+                            if (string.IsNullOrWhiteSpace(line)) continue;
+                            string[] parts = line.Split(',');
+                            if (parts.Length >= 1 && parts[0] == houseID)
+                            {
+                                Console.WriteLine("House ID already registered! Cannot Register Same houseID more than once");
+                                houseFound = true;
+                                Console.ReadKey();
+                                Console.Clear();
+                                return;
+                            }
+                        }
+                        if (!houseFound)
+                        {
+                            Console.WriteLine("House ID not found!");
+                            Console.WriteLine("Creating new House ID...");
+                            houseID = registerHouseID();
+                            Console.WriteLine("HouseID registered successfully!  ");
+                        }
+
+                        Console.WriteLine("Your House ID is: " + houseID);
+
                         Console.Write("Current Owner: ");
                         currentOwner = Console.ReadLine();
                         Console.Write("Address: ");
@@ -400,7 +473,6 @@ namespace ConsoleApp2
                         {
                             savehousedata();
                             again = true;
-
                         }
                         else
                         {
@@ -408,10 +480,9 @@ namespace ConsoleApp2
                             LoadUi.loadUI("Household Information not saved.");
                             again = false;
                         }
-
                     }
-
                 }
+                
                 public static void savehousedata()
                 {
 
@@ -435,45 +506,65 @@ namespace ConsoleApp2
                     Console.WriteLine("===========================================================================");
                 }
             }
-            class registerhouseid
-            {
-                public static void registerHouseID()
-                {
-                    loadingscreen.loading();
-                    string housecount = "";
-                    housecount = Admin.CreateId("HouseIDcount.txt", "H");
-                    string housefile = "HouseID.txt";
-                    File.AppendAllText(housefile, housecount + "," + Environment.NewLine);
-                    Console.Clear();
-                    LoadUi.loadUI("House ID registered successfully! \nYour House ID is: " + housecount);
-                    Console.ReadKey();
-                    Console.Clear();
-
-                }
-            }
+            
             class houseid
             {
+
                 public static void searchHouseID()
                 {
-                    Console.Write("Input HouseID: ");
+                    Console.Write("Input HouseID or UserID: ");
                     string houseID = Console.ReadLine();
                     string[] houseIDs = File.ReadAllLines("HouseholdInfo.txt");
+
                     foreach(string line in houseIDs)
                     {
                         string[] parts = line.Split(',');
-                        if (parts.Length >= 1 && parts[0] == houseID)
+                        if (parts.Length >= 1 && parts[0] == houseID || parts[1] == houseID)
                         {
+                            Console.WriteLine("===========================================================================");
+                            Console.WriteLine("                            Household Information                         ");
+                            Console.WriteLine("===========================================================================");
                             Console.WriteLine("House ID found!");
                             Console.WriteLine("House ID: " + parts[0]);
                             Console.WriteLine("User ID: " + parts[1]);
-                            Console.WriteLine("Current Owner: " + parts[2]);
-                            Console.WriteLine("Address: " + parts[3]);
-                            Console.WriteLine("Status: " + parts[4]);
-                            Console.WriteLine("Member Count: " + parts[5]);
-                            Console.WriteLine("Container ID: " + parts[6]);
-                            Console.ReadKey();
-                            Console.Clear();
-                            return;
+                            Console.WriteLine("[1]Current Owner: " + parts[2]);
+                            Console.WriteLine("[2]Address: " + parts[3]);
+                            Console.WriteLine("[3]Status: " + parts[4]);
+                            Console.WriteLine("[4]Member Count: " + parts[5]);
+                            Console.WriteLine("[5]Container ID: " + parts[6]);
+                            Console.WriteLine("===========================================================================");
+                            Console.Write("Edit household information? (Y/N): ");
+                            string deci = Console.ReadLine().ToUpper();
+                            if (deci == "Y")
+                            {
+                                switch (deci)
+                                {
+                                    case "1":
+
+                                        Console.Write("Enter number to edit: ");
+                                        string field = Console.ReadLine();
+                                        string[] lines = File.ReadAllLines("HouseholdInfo.txt");
+                                        for (int i = 0; i < lines.Length; i++)
+                                        {
+                                            string[] parts2 = lines[i].Split(',');
+                                            if (parts2.Length >= 7 && parts2[0] == parts[0]) // matched house
+                                            {
+                                                if (field == "1") { Console.Write("New owner: "); parts2[2] = Console.ReadLine(); }
+                                                lines[i] = string.Join(",", parts2);
+                                                File.WriteAllLines("HouseholdInfo.txt", lines);
+                                                break;
+                                            }
+                                        }   break;
+                                }
+
+                            }
+                            else
+                            {
+                                Console.ReadKey();
+                                Console.Clear();
+                                return;
+                            }
+                            
                         }
                     }
 
