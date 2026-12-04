@@ -16,7 +16,7 @@ namespace ConsoleApp2
     {
         static public string currentuser;
         static protected string credentials;
-        static protected string lines;
+        
     }
 
     class format
@@ -55,9 +55,29 @@ namespace ConsoleApp2
     }
     class LoadUi
     {
-        public static void loadUI()
+        public static void loadUI(string message = "")
         {
-
+            int uiWidth = 69;
+            int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
+            string pad2 = new string(' ', leftPad);
+            Console.WriteLine(pad2 + @"                        /\");
+            Console.WriteLine(pad2 + @"                       /  \");
+            Console.WriteLine(pad2 + @"                      /    \");
+            Console.WriteLine(pad2 + @"                     /      \");
+            Console.WriteLine(pad2 + @"                    /        \");
+            Console.WriteLine(pad2 + @"                   /          \");
+            Console.WriteLine(pad2 + @"                  /            \");
+            Console.WriteLine(pad2 + @"                 /              \");
+            Console.WriteLine(pad2 + @"                /                \");
+            Console.WriteLine(pad2 + @"               /__________________\");
+            Console.WriteLine(pad2 + @"               |                  |");
+            Console.WriteLine(pad2 + @"               |  [ ]        [ ]  |");
+            Console.WriteLine(pad2 + @"               |        __        |");
+            Console.WriteLine(pad2 + @"               |       |  |       |");
+            Console.WriteLine(pad2 + @"               |       |  |       |");
+            Console.WriteLine(pad2 + @"               |_______|__|_______|");
+            Console.WriteLine();
+            Console.WriteLine(pad2 + $"          {message}");
         }
     }
     class loadingscreen : Info
@@ -280,14 +300,14 @@ namespace ConsoleApp2
                     Console.WriteLine(pad + @"║  /_/ \_\|___/ |_|  |_||___||_|\_|   /_/ \_\ \___| \___||___||___/|___/  ║");
                     Console.WriteLine(pad + @"║                                                                         ║");
                     Console.WriteLine(pad + @"╠════════════════════╦════════════════════════════════════════════════════╣");
-                    Console.WriteLine(pad + @"║       _____        ║                                                    ║");
-                    Console.WriteLine(pad + @"║      /  _  \       ║          [ 1 ]  >  Create Account                  ║");
-                    Console.WriteLine(pad + @"║     |  | |  |      ║          [ 2 ]  >  Remove Account                  ║");
-                    Console.WriteLine(pad + @"║   .-+--+-+--+-.    ║          [ 3 ]  >  Search HouseID                  ║");
-                    Console.WriteLine(pad + @"║   |           |    ║          [ 4 ]  >  Register HouseID                ║");
-                    Console.WriteLine(pad + @"║   |     |     |    ║          [ 5 ]  >  View Pending Request            ║");
-                    Console.WriteLine(pad + @"║   '-----------'    ║          [ 6 ]  >  View Records                    ║");
-                    Console.WriteLine(pad + @"║                    ║          [ 0 ]  >  Log out                         ║");
+                    Console.WriteLine(pad + @"║       _____        ║          [ 1 ]  > Create Account                   ║");
+                    Console.WriteLine(pad + @"║      /  _  \       ║          [ 2 ]  > Remove Account                   ║");
+                    Console.WriteLine(pad + @"║     |  | |  |      ║          [ 3 ]  > Search HouseID                   ║");
+                    Console.WriteLine(pad + @"║   .-+--+-+--+-.    ║          [ 4 ]  > Register HouseID                 ║");
+                    Console.WriteLine(pad + @"║   |           |    ║          [ 5 ]  > Register Household Info          ║");
+                    Console.WriteLine(pad + @"║   |     |     |    ║          [ 6 ]  > View Pending Requests            ║");
+                    Console.WriteLine(pad + @"║   '-----------'    ║          [ 7 ]  > View Records                     ║");
+                    Console.WriteLine(pad + @"║                    ║          [ 0 ]  > Log out                          ║");
                     Console.WriteLine(pad + @"╚════════════════════╩════════════════════════════════════════════════════╝");
                     Console.WriteLine();
                     Console.Write(pad + "Enter your choice: ");
@@ -315,9 +335,14 @@ namespace ConsoleApp2
                     else if (choice == "5")
                     {
                         Console.Clear();
-                        //viewPendingRequest();
+                        RegisterHouseholdInfo.Regishouseinfo();
                     }
                     else if (choice == "6")
+                    {
+                        Console.Clear();
+                        //viewPendingRequest();
+                    }
+                    else if (choice == "7")
                     {
                         Console.Clear();
                         //viewrecords();
@@ -337,20 +362,120 @@ namespace ConsoleApp2
                 }
 
             }
+            
+            class RegisterHouseholdInfo
+            {
+               static private string houseID;
+               static private string userID;
+                static private string currentOwner;
+                static private string address;
+                static private string status;
+                static private string memberCount;
+                static private string containerID;
+                public static void Regishouseinfo()
+                {
+                    bool again = false;
+                    while (!again)
+                    {
+                        Console.WriteLine("Enter Household Information:");
+                        Console.Write("House ID: ");
+                        houseID = Console.ReadLine();
+                        Console.Write("User ID: ");
+                        userID = Console.ReadLine();
+                        Console.Write("Current Owner: ");
+                        currentOwner = Console.ReadLine();
+                        Console.Write("Address: ");
+                        address = Console.ReadLine();
+                        Console.Write("Status: ");
+                        status = Console.ReadLine();
+                        Console.Write("Member count: ");
+                        memberCount = Console.ReadLine();
+                        Console.Write("Container ID: ");
+                        containerID = Console.ReadLine();
+                        Console.Clear();
+                        readhouseinfo();
+                        Console.WriteLine("Save Household Information? (Y/N)");
+                        string decision = Console.ReadLine();
+                        if (decision == "Y" || decision == "y")
+                        {
+                            savehousedata();
+                            again = true;
+                            
+                        }
+                        else
+                        {
+                            Console.Clear();
+                            LoadUi.loadUI("Household Information not saved.");
+                            again = false;
+                        }
+
+                    }
+
+                }
+                public static void savehousedata()
+                {
+                    
+                    Console.Clear();
+                    File.AppendAllText("HouseholdInfo.txt", houseID + "," + userID + "," + currentOwner + "," + address + "," + status + "," + memberCount + "," + containerID + Environment.NewLine);
+                    LoadUi.loadUI("Household Information registered successfully!");
+                }
+                public static void readhouseinfo()
+                {
+                    Console.Clear();
+                    Console.WriteLine("===========================================================================");
+                    Console.WriteLine("                            Household Information                         ");
+                    Console.WriteLine("==========================================================================="); 
+                    Console.WriteLine("House ID: " + houseID);
+                    Console.WriteLine("User ID: " + userID);
+                    Console.WriteLine("Current Owner: " + currentOwner);
+                    Console.WriteLine("Address: " + address);
+                    Console.WriteLine("Status: " + status);
+                    Console.WriteLine("Member Count: " + memberCount);
+                    Console.WriteLine("Container ID: " + containerID);
+                    Console.WriteLine("==========================================================================="); 
+                }
+            }
             class registerhouseid
             {
-                public static void registerHouseID ()
+                public static void registerHouseID()
                 {
+                    loadingscreen.loading();
+                    string housecount = "";
+                    housecount = Admin.CreateId("HouseIDcount.txt", "H");
+                    string housefile = "HouseID.txt";
+                    File.AppendAllText(housefile, housecount + "," +  Environment.NewLine);
+                    Console.Clear();
+                    LoadUi.loadUI("House ID registered successfully! \nYour House ID is: " + housecount);
+                    Console.ReadKey();
+                    Console.Clear();
 
                 }
             }
             class houseid
             {
-                public static void searchHouseID() 
+                public static void searchHouseID()
                 {
 
                     Console.Write("Input House ID: ");
                     string houseid = Console.ReadLine();
+                    string[] houseids = File.ReadAllLines("HouseID.txt");
+                    foreach (string id in houseids)
+                    {
+                         if (houseid == id.Split(',')[0])
+                         {
+                             Console.WriteLine("House ID found!");
+                         }
+                        else if (houseid != id.Split(',')[0])
+                        {
+                            Console.WriteLine("House ID not found!");
+                            Console.WriteLine("Pls Register HouseID First");
+                            Console.ReadKey();
+                            Console.Clear();
+                            admin();
+                           
+                            
+                        }
+                    }
 
                 }
             }
@@ -394,7 +519,7 @@ namespace ConsoleApp2
                         }
                         else
                         {
-                            Console.WriteLine($"No account found with username '{usernameToRemove}'.");
+                            UII.ShoWarning("No account found with username:  ", $"{usernameToRemove}");
                             again = false;
                         }
                     }
@@ -479,7 +604,7 @@ namespace ConsoleApp2
                     }
                     if (confpass != newpass)
                     {
-                        Console.WriteLine("SECURITY ALERT: Passwords do not match! Please try again.");
+                        UII.ShoWarning("SECURITY ALERT: ", "Passwords do not match! Please try again.");
                         continue;
                     }
                     else
@@ -511,7 +636,7 @@ namespace ConsoleApp2
                 Console.WriteLine(pad + @"╠════════════════════╦════════════════════════════════════════════════════╣");
                 Console.WriteLine(pad + @"║                    ║                                                    ║");
                 Console.WriteLine(pad + @"║      .-----.       ║                                                    ║");
-                Console.WriteLine(pad + @"║     /       \      ║          [ 1 ]  >  Register Household              ║");
+                Console.WriteLine(pad + @"║     /       \      ║          [ 1 ]  >  Register HouseID                ║");
                 Console.WriteLine(pad + @"║    |  o   o  |     ║          [ 2 ]  >  Search HouseID                  ║");
                 Console.WriteLine(pad + @"║    |    <    |     ║          [ 3 ]  >  View Verification Requests      ║");
                 Console.WriteLine(pad + @"║    |  \___/  |     ║          [ 4 ]  >  View Requests                   ║");
