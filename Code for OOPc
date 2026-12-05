@@ -519,12 +519,13 @@ namespace ConsoleApp2
                     foreach(string line in houseIDs)
                     {
                         string[] parts = line.Split(',');
+                        
                         if (parts.Length >= 1 && parts[0] == houseID || parts[1] == houseID)
                         {
                             Console.WriteLine("===========================================================================");
                             Console.WriteLine("                            Household Information                         ");
                             Console.WriteLine("===========================================================================");
-                            Console.WriteLine("House ID found!");
+                            Console.WriteLine("House Found!!");
                             Console.WriteLine("House ID: " + parts[0]);
                             Console.WriteLine("User ID: " + parts[1]);
                             Console.WriteLine("[1]Current Owner: " + parts[2]);
@@ -533,54 +534,24 @@ namespace ConsoleApp2
                             Console.WriteLine("[4]Member Count: " + parts[5]);
                             Console.WriteLine("[5]Container ID: " + parts[6]);
                             Console.WriteLine("===========================================================================");
-                            Console.Write("Edit household information? (Y/N): ");
+                            Console.Write("[E]. Edit        [D]. Delete     [B]. Back");
+                            Console.Write("Enter Choice: ");
                             string deci = Console.ReadLine().ToUpper();
-                            if (deci == "Y")
+
+                            if (deci == "E")
                             {
-                                switch (deci)
-                                {
-                                    case "1":
-
-                                        Console.Write("Enter number to edit: ");
-                                        string field = Console.ReadLine();
-                                        string[] lines = File.ReadAllLines("HouseholdInfo.txt");
-                                        for (int i = 0; i < lines.Length; i++)
-                                        {
-                                            string[] parts2 = lines[i].Split(',');
-                                            if (parts2.Length >= 7 && parts2[0] == parts[0]) // matched house
-                                            {
-                                                if (field == "1") { Console.Write("New owner: "); parts2[2] = Console.ReadLine(); }
-                                                lines[i] = string.Join(",", parts2);
-                                                File.WriteAllLines("HouseholdInfo.txt", lines);
-                                                break;
-                                            }
-                                        }   break;
-                                }
-
+                                edithouseinfo();
                             }
-                            else
+                            else if (deci == "D")
                             {
-                                Console.ReadKey();
-                                Console.Clear();
-                                return;
+                                deletehousehold(i, houseID);
                             }
-                            
+                            Console.Clear();
+                            return;
                         }
-                    }
-
-                    Console.Write("Input House ID: ");
-                    string houseid = Console.ReadLine();
-                    string[] houseids = File.ReadAllLines("HouseID.txt");
-                    foreach (string id in houseids)
-                    {
-                        if (houseid == id.Split(',')[0])
+                        else if (houseID != line.Split(',')[0] || houseID != line.Split(',')[1])
                         {
-                            Console.WriteLine("House ID found!");
-                        }
-                        else if (houseid != id.Split(',')[0])
-                        {
-                            Console.WriteLine("House ID not found!");
-                            Console.WriteLine("Pls Register HouseID First");
+                            UII.ShoWarning("House ID not found!", "Pls Register HouseID First");
                             Console.ReadKey();
                             Console.Clear();
                             admin();
@@ -589,6 +560,123 @@ namespace ConsoleApp2
                         }
                     }
 
+                   
+
+                }
+
+                static void edithouseinfo ()
+                {
+                    Console.Write("Enter number to edit: ");
+                    string field = Console.ReadLine();
+                    Console.Write("");
+                    switch (field)
+                    {
+                        case "1":
+
+
+                            string[] lines = File.ReadAllLines("HouseholdInfo.txt");
+                            for (int i = 0; i < lines.Length; i++)
+                            {
+                                string[] parts2 = lines[i].Split(',');
+                                if (parts2.Length >= 7 && parts2[0] == parts2[0]) // matched house
+                                {
+
+                                    Console.Write("New owner: ");
+                                    parts2[2] = Console.ReadLine();
+                                    lines[i] = string.Join(",", parts2);
+                                    File.WriteAllLines("HouseholdInfo.txt", lines);
+                                    break;
+                                }
+
+                            }
+                            break;
+                        case "2":
+
+                            string[] lines2 = File.ReadAllLines("HouseholdInfo.txt");
+                            for (int i = 0; i < lines2.Length; i++)
+                            {
+                                string[] parts3 = lines2[i].Split(',');
+                                if (parts3.Length >= 7 && parts3[0] == parts3[0]) // matched house
+                                {
+
+
+                                    Console.Write("New Address: ");
+                                    parts3[3] = Console.ReadLine();
+
+                                    lines2[i] = string.Join(",", parts3);
+                                    File.WriteAllLines("HouseholdInfo.txt", lines2);
+                                    break;
+                                }
+                            }
+                            break;
+                        case "3":
+                            string[] lines3 = File.ReadAllLines("HouseholdInfo.txt");
+                            for (int i = 0; i < lines3.Length; i++)
+                            {
+                                string[] parts4 = lines3[i].Split(',');
+                                if (parts4.Length >= 7 && parts4[0] == parts4[0]) // matched house
+                                {
+
+
+                                    Console.Write("New Status:  ");
+                                    parts4[4] = Console.ReadLine();
+
+                                    lines3[i] = string.Join(",", parts4);
+                                    File.WriteAllLines("HouseholdInfo.txt", lines3);
+                                    break;
+                                }
+                            }
+                            break;
+                        case "4":
+                            string[] lines4 = File.ReadAllLines("HouseholdInfo.txt");
+                            for (int i = 0; i < lines4.Length; i++)
+                            {
+                                string[] parts5 = lines4[i].Split(',');
+                                if (parts5.Length >= 7 && parts5[0] == parts5[0]) // matched house
+                                {
+
+
+                                    Console.Write("New Member Count: ");
+                                    parts5[5] = Console.ReadLine();
+
+                                    lines4[i] = string.Join(",", parts5);
+                                    File.WriteAllLines("HouseholdInfo.txt", lines4);
+                                    break;
+                                }
+                            }
+                            break;
+                        default:
+                            UII.ShoWarning("Erorr!!", "Input Invalid");
+                            Console.ReadKey();
+                            Console.Clear();
+                            return;
+
+
+                    }
+                    
+                }
+                public static void deletehousehold(int i, string houseID)
+                {
+                    Console.Write("Delete this household? (Y/N): ");
+                    if (Console.ReadLine().ToUpper() == "Y")
+                    {
+                        List<string> lines = File.ReadAllLines("HouseholdInfo.txt").ToList();
+
+                        if (i >= 0 && i < lines.Count)
+                        {
+                            lines.RemoveAt(i);
+                            File.WriteAllLines("HouseholdInfo.txt", lines);
+                        }
+
+                        string[] ids = File.ReadAllLines("HouseID.txt")
+                                           .Where(l => l.Split(',')[0] != houseID)  
+                                           .ToArray();
+                        File.WriteAllLines("HouseID.txt", ids);
+
+                        Console.WriteLine("Household deleted.");
+                        Console.ReadKey();
+                        Console.Clear();
+                    }
                 }
             }
             class remove : accountdata
