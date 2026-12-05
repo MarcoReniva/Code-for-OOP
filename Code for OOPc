@@ -516,10 +516,12 @@ namespace ConsoleApp2
                     string houseID = Console.ReadLine();
                     string[] houseIDs = File.ReadAllLines("HouseholdInfo.txt");
 
-                    foreach(string line in houseIDs)
+                    for(int i = 0; i < houseIDs.Length; i++)
                     {
-                        string[] parts = line.Split(',');
-                        
+                        string[] parts = houseIDs[i].Split(',');
+                        if (parts.Length < 7) continue;                        
+                        if (parts[0] != houseID && parts[1] != houseID) continue;
+
                         if (parts.Length >= 1 && parts[0] == houseID || parts[1] == houseID)
                         {
                             Console.WriteLine("===========================================================================");
@@ -544,23 +546,19 @@ namespace ConsoleApp2
                             }
                             else if (deci == "D")
                             {
-                                deletehousehold(i, houseID);
+                                deletehousehold(i, parts[0]);
                             }
+                            Console.ReadKey();
                             Console.Clear();
                             return;
                         }
-                        else if (houseID != line.Split(',')[0] || houseID != line.Split(',')[1])
-                        {
-                            UII.ShoWarning("House ID not found!", "Pls Register HouseID First");
-                            Console.ReadKey();
-                            Console.Clear();
-                            admin();
-
-
-                        }
+                        
                     }
+                    UII.ShoWarning("House ID not found!", "Pls Register HouseID First");
+                    Console.ReadKey();
+                    Console.Clear();
+                    return;
 
-                   
 
                 }
 
