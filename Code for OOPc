@@ -127,7 +127,7 @@ namespace ConsoleApp2
             }
 
             Console.CursorVisible = true;
-            Console.WriteLine("\nDone!");
+            Console.WriteLine(pad + "\nDone!");
         }
         public static void exit()
         {
@@ -147,7 +147,7 @@ namespace ConsoleApp2
                 Thread.Sleep(150);
             }
             Console.CursorVisible = true;
-            Console.WriteLine("\nDone!");
+            Console.WriteLine(pad + "\nDone!");
         }
     }
     class accountdata
@@ -352,7 +352,7 @@ namespace ConsoleApp2
                     else
                     {
                         Console.Clear();
-                        Console.WriteLine("Invalid Input Pls try again");
+                        Console.WriteLine(pad + "Invalid Input Pls try again");
                     }
                 }
 
@@ -463,8 +463,7 @@ namespace ConsoleApp2
                         status = Console.ReadLine();
                         Console.Write("Member count: ");
                         memberCount = Console.ReadLine();
-                        Console.Write("Container ID: ");
-                        containerID = Console.ReadLine();
+                        containerID = Admin.CreateId("ContainerID.txt", "L");
                         Console.Clear();
                         readhouseinfo();
                         Console.WriteLine("Save Household Information? (Y/N)");
@@ -489,21 +488,25 @@ namespace ConsoleApp2
                     Console.Clear();
                     File.AppendAllText("HouseholdInfo.txt", houseID + "," + userID + "," + currentOwner + "," + address + "," + status + "," + memberCount + "," + containerID + Environment.NewLine);
                     LoadUi.loadUI("Household Information registered successfully!");
+                    Console.Clear();
                 }
                 public static void readhouseinfo()
                 {
+                    int uiWidth = 69;
+                    int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
+                    string pad = new string(' ', leftPad);
                     Console.Clear();
-                    Console.WriteLine("===========================================================================");
-                    Console.WriteLine("                            Household Information                         ");
-                    Console.WriteLine("===========================================================================");
-                    Console.WriteLine("House ID: " + houseID);
-                    Console.WriteLine("User ID: " + userID);
-                    Console.WriteLine("Current Owner: " + currentOwner);
-                    Console.WriteLine("Address: " + address);
-                    Console.WriteLine("Status: " + status);
-                    Console.WriteLine("Member Count: " + memberCount);
-                    Console.WriteLine("Container ID: " + containerID);
-                    Console.WriteLine("===========================================================================");
+                    Console.WriteLine(pad +"===========================================================================");
+                    Console.WriteLine(pad +"                            Household Information                         ");
+                    Console.WriteLine(pad + "===========================================================================");
+                    Console.WriteLine(pad +"House ID: " + houseID.PadRight(75) + "|");
+                    Console.WriteLine(pad + "User ID: " + userID.PadRight(75) + "|");
+                    Console.WriteLine(pad + "Current Owner: " + currentOwner.PadRight(75) + "|");
+                    Console.WriteLine(pad + "Address: " + address.PadRight(75) + "|");
+                    Console.WriteLine(pad + "Status: " + status.PadRight(75) + "|");
+                    Console.WriteLine(pad + "Member Count: " + memberCount.PadRight(75) + "|");
+                    Console.WriteLine(pad + "Container ID: " + containerID.PadRight(75) + "|");
+                    Console.WriteLine(pad + "===========================================================================");
                 }
             }
             
@@ -518,26 +521,30 @@ namespace ConsoleApp2
 
                     for(int i = 0; i < houseIDs.Length; i++)
                     {
+                        int uiWidth = 69;
+                        int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
+                        string pad = new string(' ', leftPad);
                         string[] parts = houseIDs[i].Split(',');
                         if (parts.Length < 7) continue;                        
                         if (parts[0] != houseID && parts[1] != houseID) continue;
 
                         if (parts.Length >= 1 && parts[0] == houseID || parts[1] == houseID)
                         {
-                            Console.WriteLine("===========================================================================");
-                            Console.WriteLine("                            Household Information                         ");
-                            Console.WriteLine("===========================================================================");
-                            Console.WriteLine("House Found!!");
-                            Console.WriteLine("House ID: " + parts[0]);
-                            Console.WriteLine("User ID: " + parts[1]);
-                            Console.WriteLine("[1]Current Owner: " + parts[2]);
-                            Console.WriteLine("[2]Address: " + parts[3]);
-                            Console.WriteLine("[3]Status: " + parts[4]);
-                            Console.WriteLine("[4]Member Count: " + parts[5]);
-                            Console.WriteLine("[5]Container ID: " + parts[6]);
-                            Console.WriteLine("===========================================================================");
-                            Console.Write("[E]. Edit        [D]. Delete     [B]. Back");
-                            Console.Write("Enter Choice: ");
+                            Console.WriteLine(pad + "|===========================================================================|");
+                            Console.WriteLine(pad + "|                           Household Information                           |");
+                            Console.WriteLine(pad + "|===========================================================================|");
+                            Console.WriteLine(pad + "|" + " House Found!!".PadRight(75) + "|");
+                            Console.WriteLine(pad + "|" + (" House ID: " + parts[0]).PadRight(75) + "|");
+                            Console.WriteLine(pad + "|" + (" User ID: " + parts[1]).PadRight(75) + "|");
+                            Console.WriteLine(pad + "|" + (" [1]Current Owner: " + parts[2]).PadRight(75) + "|");
+                            Console.WriteLine(pad + "|" + (" [2]Address: " + parts[3]).PadRight(75) + "|");
+                            Console.WriteLine(pad + "|" + (" [3]Status: " + parts[4]).PadRight(75) + "|");
+                            Console.WriteLine(pad + "|" + (" [4]Member Count: " + parts[5]).PadRight(75) + "|");
+                            Console.WriteLine(pad + "|" + (" [5]Container ID: " + parts[6]).PadRight(75) + "|");
+                            Console.WriteLine(pad + "|===========================================================================|");
+                            Console.Write(pad +"[E]. Edit        [D]. Delete     [B]. Back");
+                            Console.WriteLine();
+                            Console.Write(pad+"Enter Choice: ");
                             string deci = Console.ReadLine().ToUpper();
 
                             if (deci == "E")
