@@ -310,8 +310,8 @@ namespace ConsoleApp2
                 Console.WriteLine(pad + @"║   .-+--+-+--+-.    ║          [ 4 ]  > Register Household Info          ║");
                 Console.WriteLine(pad + @"║   |           |    ║          [ 5 ]  > View Pending Requests            ║");
                 Console.WriteLine(pad + @"║   |     |     |    ║          [ 6 ]  > View Records                     ║");
-                Console.WriteLine(pad + @"║   '-----------'    ║          [ 0 ]  > Log out                          ║");
-                Console.WriteLine(pad + @"║                    ║                                                    ║");
+                Console.WriteLine(pad + @"║   '-----------'    ║          [ 7 ]  > Delivery Schedule                ║");
+                Console.WriteLine(pad + @"║                    ║          [ 0 ]  > Log Out                          ║");
                 Console.WriteLine(pad + @"╚════════════════════╩════════════════════════════════════════════════════╝");
                 Console.WriteLine();
                 Console.Write(pad + "Enter your choice: ");
@@ -346,6 +346,11 @@ namespace ConsoleApp2
                     Console.Clear();
                     //viewrecords();
                 }
+                else if (choice == "7")
+                {
+                    Console.Clear();
+                    //
+                }
                 else if (choice == "0")
                 {
                     Console.Clear();
@@ -367,6 +372,7 @@ namespace ConsoleApp2
     {
         static private string houseID;
         static private string userID;
+        static private string ID;
         static private string currentOwner;
         static private string address;
         static private string status;
@@ -394,7 +400,7 @@ namespace ConsoleApp2
                 Console.WriteLine("Enter Household Information:");
                 Console.Write("User ID: ");
                 userID = Console.ReadLine();
-
+                
                 if (string.IsNullOrEmpty(userID) || userID[0] != 'C' || !int.TryParse(userID.Substring(1), out int idNum))
                 {
                     Console.WriteLine("Invalid User ID only customer accounts can register ");
@@ -402,7 +408,24 @@ namespace ConsoleApp2
                     Console.Clear();
                     return;
                 }
+                bool userExists = false;
+                foreach (string line in File.ReadAllLines("Customer.txt"))
+                {
+                    if (string.IsNullOrWhiteSpace(line)) continue;
+                    string[] parts = line.Split(',');
+                    if (parts[0] == userID)
+                    {
+                        userExists = true;
+                        break;
+                    }
+                }
 
+                if (!userExists)
+                {
+                    UII.ShoWarning("Error", "User does not exist");
+                    Console.Clear();
+                    return;
+                }
                 bool userDuplicate = false;
                 foreach (string line in File.ReadAllLines("HouseholdInfo.txt"))
                 {
@@ -422,8 +445,7 @@ namespace ConsoleApp2
                     return;
                 }
 
-                Console.WriteLine("Enter House ID: ");
-                houseID = Console.ReadLine();
+               
                 bool houseFound = false;
                 foreach (string line in File.ReadAllLines("HouseID.txt"))
                 {
@@ -452,8 +474,7 @@ namespace ConsoleApp2
                 }
                 if (!houseFound)
                 {
-                    Console.WriteLine("House ID not found!");
-                    Console.WriteLine("Creating new House ID...");
+                    Console.WriteLine("Creating House ID...");
                     houseID = registerHouseID();
                     Console.WriteLine("HouseID registered successfully!  ");
                 }
