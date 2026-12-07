@@ -525,13 +525,13 @@ namespace ConsoleApp2
             Console.WriteLine(pad + "===========================================================================");
             Console.WriteLine(pad + "                            Household Information                         ");
             Console.WriteLine(pad + "===========================================================================");
-            Console.WriteLine(pad + "House ID: " + houseID.PadRight(65) + "|");
-            Console.WriteLine(pad + "User ID: " + userID.PadRight(65) + "|");
-            Console.WriteLine(pad + "Current Owner: " + currentOwner.PadRight(65) + "|");
-            Console.WriteLine(pad + "Address: " + address.PadRight(65) + "|");
-            Console.WriteLine(pad + "Status: " + status.PadRight(65) + "|");
-            Console.WriteLine(pad + "Member Count: " + memberCount.PadRight(65) + "|");
-            Console.WriteLine(pad + "Container ID: " + containerID.PadRight(65) + "|");
+            Console.WriteLine(pad + "House ID: " + houseID.PadRight(50) + "|");
+            Console.WriteLine(pad + "User ID: " + userID.PadRight(50) + "|");
+            Console.WriteLine(pad + "Current Owner: " + currentOwner.PadRight(50) + "|");
+            Console.WriteLine(pad + "Address: " + address.PadRight(50) + "|");
+            Console.WriteLine(pad + "Status: " + status.PadRight(50) + "|");
+            Console.WriteLine(pad + "Member Count: " + memberCount.PadRight(50) + "|");
+            Console.WriteLine(pad + "Container ID: " + containerID.PadRight(50) + "|");
             Console.WriteLine(pad + "===========================================================================");
         }
     }
@@ -871,10 +871,10 @@ namespace ConsoleApp2
             Console.WriteLine(pad + @"║      .-----.       ║                                                    ║");
             Console.WriteLine(pad + @"║     /       \      ║          [ 1 ]  >  Register HouseHold info         ║");
             Console.WriteLine(pad + @"║    |  o   o  |     ║          [ 2 ]  >  Search HouseID                  ║");
-            Console.WriteLine(pad + @"║    |    <    |     ║          [ 3 ]  >  View Verification Requests      ║");
-            Console.WriteLine(pad + @"║    |  \___/  |     ║          [ 4 ]  >  View Requests                   ║");
-            Console.WriteLine(pad + @"║     \       /      ║          [ 5 ]  >  View Records                    ║");
-            Console.WriteLine(pad + @"║      '-----'       ║          [ 0 ]  >  Log Out                         ║");
+            Console.WriteLine(pad + @"║    |    <    |     ║          [ 3 ]  >  View Requests                   ║");
+            Console.WriteLine(pad + @"║    |  \___/  |     ║          [ 4 ]  >  View Records                    ║");
+            Console.WriteLine(pad + @"║     \       /      ║          [ 0 ]  >  Log Out                         ║");
+            Console.WriteLine(pad + @"║      '-----'       ║                                                    ║");
             Console.WriteLine(pad + @"║                    ║                                                    ║");
             Console.WriteLine(pad + @"╚════════════════════╩════════════════════════════════════════════════════╝");
             Console.WriteLine();
