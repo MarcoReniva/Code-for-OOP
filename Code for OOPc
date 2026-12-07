@@ -372,7 +372,6 @@ namespace ConsoleApp2
     {
         static private string houseID;
         static private string userID;
-        static private string ID;
         static private string currentOwner;
         static private string address;
         static private string status;
