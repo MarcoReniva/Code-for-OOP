@@ -1,13 +1,16 @@
+using Microsoft.SqlServer.Server;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.NetworkInformation;
+using System.Security.Cryptography;
+using System.Security.Policy;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using System.IO;
-using Microsoft.SqlServer.Server;
-using System.Security.Policy;
-using System.Security.Cryptography;
 
 namespace ConsoleApp2
 {
@@ -48,6 +51,7 @@ namespace ConsoleApp2
                 case "3":
                     Console.Clear();
                     loadingscreen.exit();
+                    Environment.Exit(0);
                     break;
             }
             Console.ReadKey();
@@ -356,7 +360,10 @@ namespace ConsoleApp2
                     Console.Clear();
                     Info.currentuser = " ";
                     loadingscreen.logout();
-                    login.log();
+                    Console.Clear();
+                    again = true;
+                    format.form();
+                    break;
                 }
                 else
                 {
@@ -383,7 +390,14 @@ namespace ConsoleApp2
             string housecount = "";
             housecount = remove.CreateId("HouseIDcount.txt", "H");
             string housefile = "HouseID.txt";
-            File.AppendAllText(housefile, housecount + "," + Environment.NewLine);
+
+            List<string> ids = File.Exists(housefile)
+                ? File.ReadAllLines(housefile)
+                      .Where(l => !string.IsNullOrWhiteSpace(l)).ToList()
+                : new List<string>();
+            ids.Add(housecount + ",");
+            File.WriteAllLines(housefile, ids);
+
             Console.Clear();
             LoadUi.loadUI("House ID registered successfully! \nYour House ID is: " + housecount);
             Console.ReadKey();
@@ -399,7 +413,7 @@ namespace ConsoleApp2
                 Console.WriteLine("Enter Household Information:");
                 Console.Write("User ID: ");
                 userID = Console.ReadLine();
-                
+
                 if (string.IsNullOrEmpty(userID) || userID[0] != 'C' || !int.TryParse(userID.Substring(1), out int idNum))
                 {
                     Console.WriteLine("Invalid User ID only customer accounts can register ");
@@ -444,7 +458,7 @@ namespace ConsoleApp2
                     return;
                 }
 
-               
+
                 bool houseFound = false;
                 foreach (string line in File.ReadAllLines("HouseID.txt"))
                 {
@@ -511,7 +525,14 @@ namespace ConsoleApp2
         {
 
             Console.Clear();
-            File.AppendAllText("HouseholdInfo.txt", houseID + "," + userID + "," + currentOwner + "," + address + "," + status + "," + memberCount + "," + containerID + Environment.NewLine);
+
+            List<string> lines = File.Exists("HouseholdInfo.txt")
+                ? File.ReadAllLines("HouseholdInfo.txt")
+                      .Where(l => !string.IsNullOrWhiteSpace(l)).ToList()
+                : new List<string>();
+            lines.Add(houseID + "," + userID + "," + currentOwner + "," + address + "," + status + "," + memberCount + "," + containerID);
+            File.WriteAllLines("HouseholdInfo.txt", lines);
+
             LoadUi.loadUI("Household Information registered successfully!");
             Console.Clear();
         }
@@ -840,8 +861,12 @@ namespace ConsoleApp2
                 }
                 else
                 {
-                    File.AppendAllText(datafile, usern + "," + newpass + Environment.NewLine);
-                    //File.AppendAllLines(datafile, new string[] { usern + "," + newpass });
+                    List<string> accountLines = File.Exists(datafile)
+                        ? File.ReadAllLines(datafile)
+                              .Where(l => !string.IsNullOrWhiteSpace(l)).ToList()
+                        : new List<string>();
+                    accountLines.Add(usern + "," + newpass);
+                    File.WriteAllLines(datafile, accountLines);
                     Console.WriteLine("Account created successfully! Your username is: " + usern);
                 }
 
@@ -857,6 +882,7 @@ namespace ConsoleApp2
             int uiWidth = 69;
             int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
             string pad = new string(' ', leftPad);
+            Console.Clear();
             Console.ForegroundColor = ConsoleColor.Yellow;
             Console.WriteLine(pad + @"╔═════════════════════════════════════════════════════════════════════════╗");
             Console.WriteLine(pad + @"║                                                                         ║");
@@ -882,33 +908,102 @@ namespace ConsoleApp2
 
     class Customer : Info
     {
+        
         public static void customer()
         {
             int uiWidth = 69;
             int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
             string pad = new string(' ', leftPad);
-            Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.WriteLine(pad + @"╔═════════════════════════════════════════════════════════════════════════╗");
-            Console.WriteLine(pad + @"║                                                                         ║");
-            Console.WriteLine(pad + @"║              ___  _   _  ___  _____   ___   __  __  ___  ___            ║");
-            Console.WriteLine(pad + @"║             / __|| | | |/ __||_   _| / _ \ |  \/  || __|| _ \           ║");
-            Console.WriteLine(pad + @"║            | (__ | |_| |\__ \  | |  | (_) || |\/| || _| |   /           ║");
-            Console.WriteLine(pad + @"║             \___| \___/ |___/  |_|   \___/ |_|  |_||___||_|_\           ║");
-            Console.WriteLine(pad + @"║                                                                         ║");
-            Console.WriteLine(pad + @"╠════════════════════╦════════════════════════════════════════════════════╣");
-            Console.WriteLine(pad + @"║                    ║                                                    ║");
-            Console.WriteLine(pad + @"║                    ║                                                    ║");
-            Console.WriteLine(pad + @"║     .-------.      ║          [ 1 ]  >  View House Details              ║");
-            Console.WriteLine(pad + @"║   .'  .---.  '.    ║          [ 2 ]  >  Submit a Request                ║");
-            Console.WriteLine(pad + @"║  <   ( (O) )   >   ║          [ 0 ]  >  EXIT                            ║");
-            Console.WriteLine(pad + @"║   '.  '---'  .'    ║                                                    ║");
-            Console.WriteLine(pad + @"║     '-------'      ║                                                    ║");
-            Console.WriteLine(pad + @"║                    ║                                                    ║");
-            Console.WriteLine(pad + @"║                    ║                                                    ║");
-            Console.WriteLine(pad + @"╚════════════════════╩════════════════════════════════════════════════════╝");
-            Console.WriteLine();
+            bool again = false;
+            while (!again)
+            {
+                Console.Clear();
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                Console.WriteLine(pad + @"╔═════════════════════════════════════════════════════════════════════════╗");
+                Console.WriteLine(pad + @"║                                                                         ║");
+                Console.WriteLine(pad + @"║              ___  _   _  ___  _____   ___   __  __  ___  ___            ║");
+                Console.WriteLine(pad + @"║             / __|| | | |/ __||_   _| / _ \ |  \/  || __|| _ \           ║");
+                Console.WriteLine(pad + @"║            | (__ | |_| |\__ \  | |  | (_) || |\/| || _| |   /           ║");
+                Console.WriteLine(pad + @"║             \___| \___/ |___/  |_|   \___/ |_|  |_||___||_|_\           ║");
+                Console.WriteLine(pad + @"║                                                                         ║");
+                Console.WriteLine(pad + @"╠════════════════════╦════════════════════════════════════════════════════╣");
+                Console.WriteLine(pad + @"║                    ║                                                    ║");
+                Console.WriteLine(pad + @"║                    ║                                                    ║");
+                Console.WriteLine(pad + @"║     .-------.      ║          [ 1 ]  >  View House Details              ║");
+                Console.WriteLine(pad + @"║   .'  .---.  '.    ║          [ 2 ]  >  Submit a Request                ║");
+                Console.WriteLine(pad + @"║  <   ( (O) )   >   ║          [ 0 ]  >  EXIT                            ║");
+                Console.WriteLine(pad + @"║   '.  '---'  .'    ║                                                    ║");
+                Console.WriteLine(pad + @"║     '-------'      ║                                                    ║");
+                Console.WriteLine(pad + @"║                    ║                                                    ║");
+                Console.WriteLine(pad + @"║                    ║                                                    ║");
+                Console.WriteLine(pad + @"╚════════════════════╩════════════════════════════════════════════════════╝");
+                Console.WriteLine();
+                Console.Write(pad + "Enter your choice: ");
+                string choice = Console.ReadLine();
+                if (choice == "1")
+                {
+                    Console.Clear();
+                    viewhousedetails();
+                    Console.Clear();
+                }
+                else if (choice == "2")
+                {
+                    Console.Clear();
+                    //SubmitRequest();
+                }
+                else if (choice == "0")
+                {
+                    again = true;
+                    Info.currentuser = " ";
+                    loadingscreen.logout();
+                    Console.Clear();
+                    format.form();
+                    break;
+                }
+                else
+                {
+                    Console.WriteLine("Invalid Input Pls choose 1, 2 or 0!");
+                    Console.ReadKey();
+                }
+            }
+           
+            
+
+
         }
+        public static void viewhousedetails()
+        {
+            File.ReadAllLines("HouseholdInfo.txt");
+            foreach(string line in File.ReadAllLines("HouseholdInfo.txt"))
+            {
+                string[] parts = line.Split(',');
+                if (currentuser == parts[1])
+                {
+                    int uiWidth = 69;
+                    int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
+                    string pad = new string(' ', leftPad);
+                    Console.Clear();
+                    Console.WriteLine(pad + "===========================================================================");
+                    Console.WriteLine(pad + "                            Household Information                         ");
+                    Console.WriteLine(pad + "===========================================================================");
+                    Console.WriteLine(pad + "House ID: " + parts[0].PadRight(50) + "|");
+                    Console.WriteLine(pad + "User ID: " + parts[1].PadRight(50) + "|");
+                    Console.WriteLine(pad + "Current Owner: " + parts[2].PadRight(50) + "|");
+                    Console.WriteLine(pad + "Address: " + parts[3].PadRight(50) + "|");
+                    Console.WriteLine(pad + "Status: " + parts[4].PadRight(50) + "|");
+                    Console.WriteLine(pad + "Member Count: " + parts[5].PadRight(50) + "|");
+                    Console.WriteLine(pad + "Container ID: " + parts[6].PadRight(50) + "|");
+                    Console.WriteLine(pad + "===========================================================================");
+                    Console.WriteLine("Press any key to go back");
+                    Console.ReadKey();
+                    return;
+                }
+                
+            }
+        }
+
     }
+
 
     class UII
     {
@@ -962,7 +1057,7 @@ namespace ConsoleApp2
     {
         static void Main(string[] args)
         {
-           
+
             format.form();
 
         }
