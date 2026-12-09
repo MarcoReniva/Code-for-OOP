@@ -328,9 +328,9 @@ namespace ConsoleApp2
                 Console.WriteLine(pad + @"║      /  _  \       ║          [ 2 ]  > Remove Account                   ║");
                 Console.WriteLine(pad + @"║     |  | |  |      ║          [ 3 ]  > Search HouseID                   ║");
                 Console.WriteLine(pad + @"║   .-+--+-+--+-.    ║          [ 4 ]  > Register Household Info          ║");
-                Console.WriteLine(pad + @"║   |           |    ║          [ 5 ]  > View Pending Requests            ║");
+                Console.WriteLine(pad + @"║   |           |    ║          [ 5 ]  > View Requests                    ║");
                 Console.WriteLine(pad + @"║   |     |     |    ║          [ 6 ]  > View Records                     ║");
-                Console.WriteLine(pad + @"║   '-----------'    ║          [ 7 ]  > Delivery Schedule                ║");
+                Console.WriteLine(pad + @"║   '-----------'    ║          [ 7 ]  > Delivery                         ║");
                 Console.WriteLine(pad + @"║                    ║          [ 0 ]  > Log Out                          ║");
                 Console.WriteLine(pad + @"╚════════════════════╩════════════════════════════════════════════════════╝");
                 Console.WriteLine();
@@ -918,8 +918,8 @@ namespace ConsoleApp2
                 Console.WriteLine(pad + @"║    |  o   o  |     ║          [ 2 ]  >  Search HouseID                  ║");
                 Console.WriteLine(pad + @"║    |    <    |     ║          [ 3 ]  >  View Requests                   ║");
                 Console.WriteLine(pad + @"║    |  \___/  |     ║          [ 4 ]  >  View Records                    ║");
-                Console.WriteLine(pad + @"║     \       /      ║          [ 0 ]  >  Log Out                         ║");
-                Console.WriteLine(pad + @"║      '-----'       ║                                                    ║");
+                Console.WriteLine(pad + @"║     \       /      ║          [ 5 ]  >  Delivery                        ║");
+                Console.WriteLine(pad + @"║      '-----'       ║          [ 0 ]  >  Logout                          ║");
                 Console.WriteLine(pad + @"║                    ║                                                    ║");
                 Console.WriteLine(pad + @"╚════════════════════╩════════════════════════════════════════════════════╝");
                 Console.WriteLine();
@@ -928,7 +928,8 @@ namespace ConsoleApp2
                 Console.Write(pad + "Enter your choice: ");
                 string choice = Console.ReadLine();
 
-                if (choice == "3")
+
+                else if (choice == "3")
                 {
                     Console.Clear();
                     viewPendingRequests();
@@ -1042,7 +1043,7 @@ namespace ConsoleApp2
 
     class Customer : Info
     {
-        
+
         public static void customer()
         {
             int uiWidth = 69;
@@ -1105,15 +1106,15 @@ namespace ConsoleApp2
                     Console.ReadKey();
                 }
             }
-           
-            
+
+
 
 
         }
         public static void viewhousedetails()
         {
             File.ReadAllLines("HouseholdInfo.txt");
-            foreach(string line in File.ReadAllLines("HouseholdInfo.txt"))
+            foreach (string line in File.ReadAllLines("HouseholdInfo.txt"))
             {
                 string[] parts = line.Split(',');
                 if (currentuser == parts[1])
@@ -1129,15 +1130,15 @@ namespace ConsoleApp2
                     Console.WriteLine(pad + "User ID: " + parts[1].PadRight(50) + "|");
                     Console.WriteLine(pad + "[1].Current Owner: " + parts[2].PadRight(50) + "|");
                     Console.WriteLine(pad + "[2].Address: " + parts[3].PadRight(50) + "|");
-                    Console.WriteLine(pad + "[3].Status: " + parts[4].PadRight(50) + "|");
-                    Console.WriteLine(pad + "[4].Member Count: " + parts[5].PadRight(50) + "|");
-                    Console.WriteLine(pad + "[5].Container ID: " + parts[6].PadRight(50) + "|");
+                    Console.WriteLine(pad + "Status: " + parts[4].PadRight(50) + "|");
+                    Console.WriteLine(pad + "[3].Member Count: " + parts[5].PadRight(50) + "|");
+                    Console.WriteLine(pad + "Container ID: " + parts[6].PadRight(50) + "|");
                     Console.WriteLine(pad + "===========================================================================");
                     Console.WriteLine("Press any key to go back");
                     Console.ReadKey();
                     return;
                 }
-                
+
             }
         }
         public static void SubmitRequest()
@@ -1146,7 +1147,7 @@ namespace ConsoleApp2
             while (!again)
             {
                 Console.Clear();
-                int uiWidth = 75;   
+                int uiWidth = 75;
                 int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
                 string pad = new string(' ', leftPad);
 
@@ -1218,8 +1219,8 @@ namespace ConsoleApp2
                 Console.WriteLine(pad + "User ID: " + parts[1].PadRight(50) + "|");
                 Console.WriteLine(pad + "[1].Current Owner: " + parts[2].PadRight(50) + "|");
                 Console.WriteLine(pad + "[2].Address: " + parts[3].PadRight(50) + "|");
-                Console.WriteLine(pad + "[3].Status: " + parts[4].PadRight(50) + "|");
-                Console.WriteLine(pad + "[4].Member Count: " + parts[5].PadRight(50) + "|");
+                Console.WriteLine(pad + "Status: " + parts[4].PadRight(50) + "|");
+                Console.WriteLine(pad + "[3].Member Count: " + parts[5].PadRight(50) + "|");
                 Console.WriteLine(pad + "Container ID: " + parts[6].PadRight(50) + "|");
                 Console.WriteLine(pad + "===========================================================================");
                 Console.WriteLine(pad + "[E]. Edit     [D]. Delete     [B]. Back");
@@ -1229,49 +1230,47 @@ namespace ConsoleApp2
                 switch (choice)
                 {
                     case "E":
-                    {
-                        string requestId = accountmanager.CreateId("RequestCount.txt", "R");
-                        string[] editParts = (string[])parts.Clone();
-                        bool changed = false;
-
-                        while (true)
                         {
-                            Console.Write("Enter number to edit (0 = done): ");
-                            string field = Console.ReadLine();
-                            if (field == "0") break;
+                            string requestId = accountmanager.CreateId("RequestCount.txt", "R");
+                            string[] editParts = (string[])parts.Clone();
+                            bool changed = false;
 
-                            int index;
-                            switch (field)
+                            while (true)
                             {
-                                case "1": index = 2; break;
-                                case "2": index = 3; break;
-                                case "3": index = 4; break;
-                                case "4": index = 5; break;
-                                case "5": index = 6; break;
-                                default:
-                                    UII.ShoWarning("Erorr!!", "Input Invalid");
-                                    continue;
+                                Console.Write("Enter number to edit (0 = done): ");
+                                string field = Console.ReadLine();
+                                if (field == "0") break;
+
+                                int index;
+                                switch (field)
+                                {
+                                    case "1": index = 2; break;
+                                    case "2": index = 3; break;
+                                    case "3": index = 5; break;
+                                    default:
+                                        UII.ShoWarning("Erorr!!", "Input Invalid");
+                                        continue;
+                                }
+
+                                Console.Write("New value: ");
+                                editParts[index] = Console.ReadLine().Replace(",", ";");
+                                changed = true;
                             }
 
-                            Console.Write("New value: ");
-                            editParts[index] = Console.ReadLine().Replace(",", ";");
-                            changed = true;
+                            if (changed)
+                            {
+                                string requestLine = string.Join(",", editParts) + "," + requestId + ",Pending";
+
+                                string[] existing = File.Exists("Pending.txt")
+                                    ? File.ReadAllLines("Pending.txt").Where(l => !string.IsNullOrWhiteSpace(l)).ToArray()
+                                    : new string[0];
+                                File.WriteAllLines("Pending.txt", existing.Concat(new[] { requestLine }));
+
+                                LoadUi.Mail("Request " + requestId + " submitted");
+                                Console.ReadKey();
+                            }
+                            return;
                         }
-
-                        if (changed)
-                        {
-                            string requestLine = string.Join(",", editParts) + "," + requestId + ",Pending";
-
-                            string[] existing = File.Exists("Pending.txt")
-                                ? File.ReadAllLines("Pending.txt").Where(l => !string.IsNullOrWhiteSpace(l)).ToArray()
-                                : new string[0];
-                            File.WriteAllLines("Pending.txt", existing.Concat(new[] { requestLine }));
-
-                            LoadUi.Mail("Request " + requestId + " submitted");
-                            Console.ReadKey();
-                        }
-                        return;
-                    }
 
                     case "D":
                         return;
